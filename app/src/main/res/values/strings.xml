@@ -148,6 +148,8 @@
     <string name="reset">بازنشانی</string>
     <string name="update_available">به‌روزرسانی موجود است</string>
     <string name="update_available_msg">نسخه جدیدی از برنامه موجود است. آیا مایلید اکنون آن را دانلود کنید؟</string>
+    <string name="update_available_version_msg">نسخه %1$s آماده دانلود است (نسخه فعلی: %2$s).</string>
+    <string name="view_on_github">مشاهده در گیت‌هاب</string>
     <string name="later">بعداً</string>
     <string name="subtitle_sample">این یک نمونه زیرنویس است</string>
     <string name="language">زبان</string>

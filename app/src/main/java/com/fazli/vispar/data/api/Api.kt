@@ -10,8 +10,8 @@ import java.net.URLEncoder
 import java.util.concurrent.TimeUnit
 
 /**
- * Everything goes through the Vispar server (https://vispar.zarrinpcshop.com/v1), which proxies and
- * caches the content API. The app no longer holds any content API key.
+ * Everything goes through the public content proxy (https://cdnd.ehsanjs.ir/api).
+ * No account, login, or embedded API key is needed.
  */
 object Api {
     const val BASE = BuildConfig.API_BASE
@@ -46,8 +46,11 @@ object Api {
             .build()
     }
 
-    fun movies(page: Int) = "$BASE/catalog/movies?page=$page"
-    fun series(page: Int) = "$BASE/catalog/series?page=$page"
-    fun seasons(seriesId: Int) = "$BASE/catalog/series/$seriesId/seasons"
-    fun search(query: String) = "$BASE/catalog/search?q=" + URLEncoder.encode(query, "UTF-8")
+    fun movies(page: Int) = "$BASE/movie/by/filtres/0/created/$page"
+    fun series(page: Int) = "$BASE/serie/by/filtres/0/created/$page"
+    fun seasons(seriesId: Int) = "$BASE/season/by/serie/$seriesId/"
+    fun search(query: String): String {
+        val encoded = URLEncoder.encode(query.trim(), "UTF-8").replace("+", "%20")
+        return "$BASE/search/$encoded/"
+    }
 }

@@ -49,7 +49,8 @@
 | **ادامهٔ تماشا** | ردیفی در برگه‌های فیلم و سریال که از همان‌جا که متوقف کردید ادامه می‌دهد. |
 | **علاقه‌مندی‌ها** | فیلم‌ها و سریال‌ها را ذخیره کنید، تک‌تک حذف کنید یا کل فهرست را پاک کنید. |
 | **جست‌وجو** | یک جست‌وجو برای فیلم و سریال. |
-| **حساب و همگام‌سازی** | ورود با شمارهٔ موبایل و کد پیامکی. علاقه‌مندی‌ها و ادامهٔ تماشا بین گوشی و تلویزیون یکسان می‌ماند و می‌توانید دستگاه‌های دیگر را از راه دور خارج کنید. |
+| **بدون نیاز به ثبت‌نام** | بدون ورود یا تأیید حساب، مستقیم برنامه را باز کنید و تماشا کنید. |
+| **به‌روزرسانی خودکار** | هنگام اجرای برنامه و در تنظیمات، نسخه‌های جدید را از GitHub Releases بررسی می‌کند و فایل نصبی مناسب دستگاه را پیشنهاد می‌دهد. |
 | **دانلود** | کیفیت را انتخاب کنید و فایل را به مرورگر، ADM یا VLC بسپارید. |
 | **شخصی‌سازی** | پوستهٔ روشن، تیره یا سیستم، رنگ‌های تک‌رنگ یا سیستمی، پوسترهای فشرده و بازخورد لمسی. |
 | **Android TV** | بنر لانچر، نوار کناری شیشه‌ای، حلقهٔ فوکوس روی همهٔ کنترل‌ها و پخش‌کننده‌ای که با ریموت کار می‌کند. |
@@ -130,12 +131,12 @@ cd vispar-app
 app/src/main/java/com/fazli/vispar
 ├── MainActivity.kt            Single activity, navigation host
 ├── VideoPlayerActivity.kt     Player
-├── account/                   Sign-in, sync, announcements and forced updates
 ├── data/                      API client, models and repositories
 ├── navigation/                Routes, glass tab bar, TV sidebar
 ├── screens/                   Movies, series, details, search, favourites, settings
 ├── ui/glass/                  The liquid glass design system
 ├── ui/theme/                  Theme and theme settings
+├── update/                    GitHub Releases update checker and prompt
 └── utils/                     Device, language, storage and watch history helpers
 ```
 

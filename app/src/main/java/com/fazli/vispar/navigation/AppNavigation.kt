@@ -18,8 +18,6 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import com.fazli.vispar.screens.AboutScreen
-import com.fazli.vispar.screens.AccountScreen
-import com.fazli.vispar.screens.RequireAccount
 import com.fazli.vispar.screens.FavoritesScreen
 import com.fazli.vispar.screens.MoviesScreen
 import com.fazli.vispar.screens.SearchScreen
@@ -98,9 +96,6 @@ fun AppNavigation(
         composable(route = AppScreens.Favorites.route) {
             FavoritesScreen(navController)
         }
-        composable(route = AppScreens.Account.route) {
-            AccountScreen(navController)
-        }
         composable(route = AppScreens.About.route) {
             AboutScreen(navController)
         }
@@ -109,19 +104,14 @@ fun AppNavigation(
             arguments = listOf(navArgument("movieId") { defaultValue = "0" })
         ) { backStackEntry ->
             val movieId = backStackEntry.arguments?.getString("movieId")?.toIntOrNull() ?: 0
-            // Browsing is open; opening a title needs an account (and comes back here after sign-in).
-            RequireAccount(onClose = { navController.popBackStack() }) {
-                SingleMovieScreen(movieId = movieId, navController = navController)
-            }
+            SingleMovieScreen(movieId = movieId, navController = navController)
         }
         composable(
             route = AppScreens.SingleSeries.route,
             arguments = listOf(navArgument("seriesId") { defaultValue = "0" })
         ) { backStackEntry ->
             val seriesId = backStackEntry.arguments?.getString("seriesId")?.toIntOrNull() ?: 0
-            RequireAccount(onClose = { navController.popBackStack() }) {
-                SingleSeriesScreen(seriesId = seriesId, navController = navController)
-            }
+            SingleSeriesScreen(seriesId = seriesId, navController = navController)
         }
     }
 }

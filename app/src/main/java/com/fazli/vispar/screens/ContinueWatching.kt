@@ -28,7 +28,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -63,15 +62,11 @@ import com.kyant.shapes.RoundedRectangle
 fun rememberContinueWatching(type: String): Pair<List<WatchEntry>, (String) -> Unit> {
     val context = LocalContext.current
     var entries by remember { mutableStateOf(emptyList<WatchEntry>()) }
-    val syncRevision by com.fazli.vispar.account.SyncManager.revision.collectAsState()
-    LifecycleResumeEffect(type, syncRevision) {
+    LifecycleResumeEffect(type) {
         entries = WatchHistory.continueWatching(context, type)
         onPauseOrDispose { }
     }
-    // Personal history is only shown to a signed-in user (playing needs an account anyway).
-    val account by com.fazli.vispar.account.AccountManager.state.collectAsState()
-    val visible = if (account is com.fazli.vispar.account.AccountState.SignedIn) entries else emptyList()
-    return visible to { url: String ->
+    return entries to { url: String ->
         WatchHistory.remove(context, url)
         entries = entries.filterNot { it.url == url }
     }

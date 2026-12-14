@@ -2,7 +2,6 @@ package com.fazli.vispar.utils
 
 import android.content.Context
 import android.util.Log
-import com.fazli.vispar.account.SyncManager
 import com.fazli.vispar.data.model.FavoriteItem
 import com.fazli.vispar.data.model.Movie
 import com.fazli.vispar.data.model.Series
@@ -16,7 +15,7 @@ import java.util.Date
 object StorageUtils {
     private const val TAG = "StorageUtils"
     
-    // Favorites: one JSON file, newest first. Every change is stamped and reported to the sync.
+    // Favorites: one JSON file, newest first.
     private val favoritesJson = Json { ignoreUnknownKeys = true }
 
     fun saveFavorite(context: Context, favorite: FavoriteItem) {
@@ -24,7 +23,6 @@ object StorageUtils {
             val stamped = favorite.copy(updatedAt = System.currentTimeMillis())
             val favorites = loadAllFavorites(context).filterNot { it.id == favorite.id && it.type == favorite.type }
             writeFavorites(context, listOf(stamped) + favorites)
-            SyncManager.favoriteChanged(context, favorite.type, favorite.id, deleted = false)
         } catch (e: Exception) {
             Log.e(TAG, "Error saving favorite", e)
         }
@@ -33,16 +31,13 @@ object StorageUtils {
     fun removeFavorite(context: Context, id: Int, type: String) {
         try {
             writeFavorites(context, loadAllFavorites(context).filterNot { it.id == id && it.type == type })
-            SyncManager.favoriteChanged(context, type, id, deleted = true)
         } catch (e: Exception) {
             Log.e(TAG, "Error removing favorite", e)
         }
     }
 
     fun clearAllFavorites(context: Context) {
-        val all = loadAllFavorites(context)
         writeFavorites(context, emptyList())
-        all.forEach { SyncManager.favoriteChanged(context, it.type, it.id, deleted = true) }
     }
 
     fun isFavorite(context: Context, id: Int, type: String): Boolean =

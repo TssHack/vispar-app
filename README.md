@@ -47,7 +47,8 @@ Vispar is a Persian-first streaming client that is built natively for Android. T
 | **Continue watching** | A shelf on the Movies and Series tabs that picks up where you stopped. |
 | **Favourites** | Save films and series, remove them one by one or clear the list. |
 | **Search** | One search across movies and series. |
-| **Account and sync** | Sign in with a mobile number and an SMS code. Favourites and Continue Watching stay the same on your phone and your TV, and you can sign out other devices remotely. |
+| **No account needed** | Open and watch directly with no sign-up or verification. |
+| **Automatic updates** | Checks GitHub Releases on launch and in Settings, and offers the right APK for your device. |
 | **Downloads** | Pick a quality and hand the file to the browser, ADM or VLC. |
 | **Personal** | Light, dark or system theme, monochrome or system accent colours, compact posters, haptic feedback. |
 | **Android TV** | Launcher banner, glass sidebar, focus rings on every control, and a player you can drive with the remote. |
@@ -122,12 +123,12 @@ Without a key, release builds are signed with the debug key so they still instal
 app/src/main/java/com/fazli/vispar
 ├── MainActivity.kt            Single activity, navigation host
 ├── VideoPlayerActivity.kt     Player
-├── account/                   Sign-in, sync, announcements and forced updates
 ├── data/                      API client, models and repositories
 ├── navigation/                Routes, glass tab bar, TV sidebar
 ├── screens/                   Movies, series, details, search, favourites, settings
 ├── ui/glass/                  The liquid glass design system
 ├── ui/theme/                  Theme and theme settings
+├── update/                    GitHub Releases update checker and prompt
 └── utils/                     Device, language, storage and watch history helpers
 ```
 

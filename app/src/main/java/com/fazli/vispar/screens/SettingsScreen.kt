@@ -2,12 +2,10 @@ package com.fazli.vispar.screens
 
 import androidx.compose.ui.res.stringResource
 import com.fazli.vispar.R
-import androidx.compose.material.icons.automirrored.rounded.ArrowForwardIos
-import androidx.compose.material.icons.rounded.Verified
-import androidx.compose.runtime.collectAsState
-import com.fazli.vispar.navigation.AppScreens
-import com.fazli.vispar.account.AccountState
-import com.fazli.vispar.account.AccountManager
+import com.fazli.vispar.update.UpdateAvailableDialog
+import com.fazli.vispar.update.UpdateCheckResult
+import com.fazli.vispar.update.UpdateChecker
+import com.fazli.vispar.update.UpdateInfo
 
 import android.content.Intent
 import android.util.Log
@@ -112,43 +110,12 @@ import com.kyant.shapes.RoundedRectangle
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.Json
-import java.net.URL
-
-@Serializable
-data class GitHubRelease(
-    val tag_name: String,
-    val name: String,
-    val html_url: String
-)
 
 private val themeModes = listOf(
     Triple(ThemeMode.LIGHT, R.string.theme_light, Icons.Rounded.LightMode),
     Triple(ThemeMode.DARK, R.string.theme_dark, Icons.Rounded.DarkMode),
     Triple(ThemeMode.SYSTEM, R.string.theme_system, Icons.Rounded.BrightnessAuto),
 )
-
-private val json = Json { ignoreUnknownKeys = true }
-
-/** True when [latestVersion] (e.g. "v1.2.0") is newer than [currentVersion]. */
-fun isVersionNewer(currentVersion: String, latestVersion: String): Boolean = try {
-    val current = currentVersion.removePrefix("v").split(".").map { it.toIntOrNull() ?: 0 }
-    val latest = latestVersion.removePrefix("v").split(".").map { it.toIntOrNull() ?: 0 }
-    var result = false
-    for (i in 0 until maxOf(current.size, latest.size)) {
-        val c = current.getOrElse(i) { 0 }
-        val l = latest.getOrElse(i) { 0 }
-        if (l != c) {
-            result = l > c
-            break
-        }
-    }
-    result
-} catch (e: Exception) {
-    Log.e("SettingsScreen", "Error comparing versions", e)
-    false
-}
 
 @Composable
 fun SettingsScreen(
@@ -166,7 +133,7 @@ fun SettingsScreen(
     var subtitleSettings by remember { mutableStateOf(StorageUtils.loadSubtitleSettings(context)) }
     var playerSettings by remember { mutableStateOf(StorageUtils.loadVideoPlayerSettings(context)) }
     var showResetDialog by remember { mutableStateOf(false) }
-    var latestVersionUrl by remember { mutableStateOf<String?>(null) }
+    var availableUpdate by remember { mutableStateOf<UpdateInfo?>(null) }
     var isCheckingUpdate by remember { mutableStateOf(false) }
     var showClearHistoryDialog by remember { mutableStateOf(false) }
     var cacheSize by remember { mutableStateOf("…") }
@@ -192,24 +159,12 @@ fun SettingsScreen(
         if (isCheckingUpdate) return
         isCheckingUpdate = true
         scope.launch {
-            val newer: String? = try {
-                withContext(Dispatchers.IO) {
-                    val connection = URL("https://api.github.com/repos/tsshack/vispar/releases").openConnection()
-                    connection.setRequestProperty("User-Agent", "vispar-App")
-                    val response = connection.getInputStream().bufferedReader().use { it.readText() }
-                    val latest = json.decodeFromString<List<GitHubRelease>>(response).firstOrNull()
-                        ?: throw IllegalStateException("No releases")
-                    if (isVersionNewer("v${BuildConfig.VERSION_NAME}", latest.tag_name)) latest.html_url else ""
-                }
-            } catch (e: Exception) {
-                Log.e("SettingsScreen", "Error checking for updates", e)
-                null
-            }
+            val result = UpdateChecker.checkForUpdate(context)
             isCheckingUpdate = false
-            when {
-                newer == null -> showToast(context, context.getString(R.string.update_check_error))
-                newer.isEmpty() -> showToast(context, context.getString(R.string.up_to_date))
-                else -> latestVersionUrl = newer
+            when (result) {
+                is UpdateCheckResult.Error -> showToast(context, context.getString(R.string.update_check_error))
+                UpdateCheckResult.UpToDate -> showToast(context, context.getString(R.string.up_to_date))
+                is UpdateCheckResult.Available -> availableUpdate = result.info
             }
         }
     }
@@ -243,9 +198,6 @@ fun SettingsScreen(
             verticalArrangement = Arrangement.spacedBy(18.dp)
         ) {
             item { LargeTitle(stringResource(R.string.settings), stringResource(R.string.settings_subtitle)) }
-
-            // Account
-            item { AccountCard(onClick = { navController?.navigate(AppScreens.Account.route) }) }
 
             // Appearance
             item {
@@ -512,18 +464,10 @@ fun SettingsScreen(
         )
     }
 
-    latestVersionUrl?.let { url ->
-        GlassAlertDialog(
-            title = stringResource(R.string.update_available),
-            message = stringResource(R.string.update_available_msg),
-            confirmText = stringResource(R.string.download),
-            onConfirm = {
-                latestVersionUrl = null
-                runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, url.toUri())) }
-            },
-            dismissText = stringResource(R.string.later),
-            onDismiss = { latestVersionUrl = null },
-            icon = Icons.Rounded.SystemUpdate
+    availableUpdate?.let { info ->
+        UpdateAvailableDialog(
+            info = info,
+            onDismiss = { availableUpdate = null }
         )
     }
 }
@@ -726,45 +670,4 @@ private fun SpinningIcon() {
         tint = Glass.colors.accent,
         modifier = Modifier.size(22.dp).graphicsLayer { rotationZ = rotation }
     )
-}
-
-
-/** Profile summary at the top of Settings; opens sign-in or the profile. */
-@Composable
-private fun AccountCard(onClick: () -> Unit) {
-    val colors = Glass.colors
-    val state by AccountManager.state.collectAsState()
-    val profile = (state as? AccountState.SignedIn)?.profile
-    GlassSurface(Modifier.fillMaxWidth(), shape = RoundedRectangle(Glass.CardRadius), onClick = onClick) {
-        Row(
-            Modifier.fillMaxWidth().padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(14.dp)
-        ) {
-            Avatar(profile, size = 58.dp)
-            Column(Modifier.weight(1f)) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(
-                        when {
-                            profile == null -> stringResource(R.string.login_cta)
-                            profile.displayName.isBlank() -> stringResource(R.string.profile_no_name)
-                            else -> profile.displayName
-                        },
-                        style = GlassType.Title2,
-                        color = colors.content,
-                        maxLines = 1
-                    )
-                    if (profile?.verified == true) {
-                        Icon(Icons.Rounded.Verified, stringResource(R.string.verified), tint = VerifiedBlue, modifier = Modifier.size(20.dp))
-                    }
-                }
-                Text(
-                    if (profile == null) stringResource(R.string.login_cta_msg) else stringResource(R.string.account_card_msg),
-                    style = GlassType.Caption,
-                    color = colors.contentSecondary
-                )
-            }
-            Icon(Icons.AutoMirrored.Rounded.ArrowForwardIos, null, tint = colors.contentTertiary, modifier = Modifier.size(14.dp))
-        }
-    }
 }
